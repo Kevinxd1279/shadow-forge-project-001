@@ -13,3 +13,5 @@ func _init() -> void:
     hunger_restore = 0.0
     thirst_restore = 0.0
     radiation_increase = 0.0
+		radiation_reduction = 35.0
+
