@@ -25,3 +25,4 @@ enum ItemCategory {
 @export var hunger_restore: float = 0.0
 @export var thirst_restore: float = 0.0
 @export var health_restore: float = 0.0
+@export var radiation_increase: float = 0.0
