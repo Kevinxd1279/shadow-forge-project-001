@@ -15,7 +15,9 @@ signal reload_failed(item_id: String, reason: String)
 @export var hud: Control
 
 @export_group("Item Database")
-@export var item_database: Array[ItemData] = []
+@export var item_scripts: Array[Script] = []
+
+var item_database: Dictionary = {}
 
 const PRIMARY_SLOT := "primary_weapon"
 const SECONDARY_SLOT := "secondary_weapon"
