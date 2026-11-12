@@ -11,6 +11,7 @@ signal consumable_failed(item_id: String)
 var hunger: float = 100.0
 var thirst: float = 100.0
 var health: float = 100.0
+var radiation: float = 0.0
 
 
 func consume_item(item: ItemData) -> bool:
