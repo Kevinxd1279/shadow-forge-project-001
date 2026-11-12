@@ -33,6 +33,10 @@ func consume_item(item: ItemData) -> bool:
 	hunger = clampf(hunger + item.hunger_restore, 0.0, 100.0)
 	thirst = clampf(thirst + item.thirst_restore, 0.0, 100.0)
 	health = clampf(health + item.health_restore, 0.0, 100.0)
-
+radiation = clampf(
+    radiation + item.radiation_increase,
+    0.0,
+    100.0
+)
 	consumable_used.emit(item.item_id)
 	return true
