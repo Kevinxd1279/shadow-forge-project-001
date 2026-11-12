@@ -2,16 +2,10 @@
 extends Node
 class_name AmmoManager
 
-signal ammunition_changed
+signal ammunition_changed(ammo_type: String)
 
-# Current magazine ammunition
-var magazines: Dictionary = {
-	"handgun": 12,
-	"rifle": 0,
-	"shotgun": 0
-}
+@export var inventory: InventoryManager
 
-# Reserve ammunition
 var reserves: Dictionary = {
 	"handgun": 48,
 	"rifle": 0,
@@ -19,54 +13,49 @@ var reserves: Dictionary = {
 }
 
 
-func get_magazine(weapon: String) -> int:
-	return magazines.get(weapon, 0)
-
-
-func get_reserve(weapon: String) -> int:
-	return reserves.get(weapon, 0)
-
-
-func add_ammo(weapon: String, amount: int) -> void:
-	if amount <= 0 or not reserves.has(weapon):
-		return
-
-	reserves[weapon] += amount
-	ammunition_changed.emit()
-
-
-func fire_weapon(weapon: String) -> bool:
-	if not magazines.has(weapon):
+func add_ammo(ammo_type: String, amount: int) -> bool:
+	if amount <= 0 or not reserves.has(ammo_type):
 		return false
 
-	if magazines[weapon] <= 0:
+	reserves[ammo_type] += amount
+	ammunition_changed.emit(ammo_type)
+	return true
+
+
+func load_ammo_pack(item: ItemData, packs: int = 1) -> bool:
+	if item == null or inventory == null:
 		return false
 
-	magazines[weapon] -= 1
-	ammunition_changed.emit()
+	if item.category != ItemData.ItemCategory.AMMUNITION:
+		return false
+
+	if not reserves.has(item.ammo_type):
+		return false
+
+	if packs <= 0 or item.ammo_amount <= 0:
+		return false
+
+	if not inventory.remove_item(item.item_id, packs):
+		return false
+
+	reserves[item.ammo_type] += item.ammo_amount * packs
+	ammunition_changed.emit(item.ammo_type)
 
 	return true
 
 
-func reload_weapon(weapon: String, magazine_capacity: int) -> bool:
-	if not magazines.has(weapon):
+func get_reserve(ammo_type: String) -> int:
+	return reserves.get(ammo_type, 0)
+
+
+func use_ammo(ammo_type: String, amount: int = 1) -> bool:
+	if amount <= 0 or not reserves.has(ammo_type):
 		return false
 
-	if not reserves.has(weapon):
+	if reserves[ammo_type] < amount:
 		return false
 
-	if magazine_capacity <= 0:
-		return false
-
-	var needed: int = magazine_capacity - magazines[weapon]
-	var available: int = mini(needed, reserves[weapon])
-
-	if available <= 0:
-		return false
-
-	magazines[weapon] += available
-	reserves[weapon] -= available
-
-	ammunition_changed.emit()
+	reserves[ammo_type] -= amount
+	ammunition_changed.emit(ammo_type)
 
 	return true
