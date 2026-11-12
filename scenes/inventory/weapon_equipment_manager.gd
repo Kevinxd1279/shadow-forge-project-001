@@ -17,18 +17,17 @@ signal reload_failed(item_id: String, reason: String)
 @export_group("Item Database")
 @export var item_scripts: Array[Script] = []
 
-var item_database: Dictionary = {}
-
 const PRIMARY_SLOT := "primary_weapon"
 const SECONDARY_SLOT := "secondary_weapon"
 
+var item_database: Dictionary = {}
 var current_slot: String = PRIMARY_SLOT
-
-# Magazine contents are stored separately for each weapon.
 var magazines: Dictionary = {}
 
 
 func _ready() -> void:
+    load_item_database()
+
     if inventory == null:
         push_warning("Weapon manager: InventoryManager is missing.")
 
@@ -38,12 +37,28 @@ func _ready() -> void:
     update_hud()
 
 
-func get_item_data(item_id: String) -> ItemData:
-    for item in item_database:
-        if item != null and item.item_id == item_id:
-            return item
+func load_item_database() -> void:
+    item_database.clear()
 
-    return null
+    for item_script in item_scripts:
+        if item_script == null:
+            continue
+
+        var item := item_script.new() as ItemData
+
+        if item == null:
+            push_warning("Invalid weapon ItemData script.")
+            continue
+
+        if item.item_id.is_empty():
+            push_warning("Weapon item has an empty ID.")
+            continue
+
+        item_database[item.item_id] = item
+
+
+func get_item_data(item_id: String) -> ItemData:
+    return item_database.get(item_id) as ItemData
 
 
 func equip_weapon(item_id: String, slot: String) -> bool:
@@ -88,7 +103,8 @@ func unequip_weapon(slot: String) -> bool:
     if item_id.is_empty():
         return false
 
-    inventory.unequip_item(slot)
+    if not inventory.unequip_item(slot):
+        return false
 
     weapon_unequipped.emit(slot)
     update_hud()
@@ -100,10 +116,12 @@ func switch_weapon() -> void:
     if inventory == null:
         return
 
-    if current_slot == PRIMARY_SLOT:
-        current_slot = SECONDARY_SLOT
-    else:
-        current_slot = PRIMARY_SLOT
+    var other_slot := SECONDARY_SLOT
+
+    if current_slot == SECONDARY_SLOT:
+        other_slot = PRIMARY_SLOT
+
+    current_slot = other_slot
 
     var item_id := get_current_weapon_id()
 
