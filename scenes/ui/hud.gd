@@ -19,8 +19,6 @@ extends Control
 @onready var ammo_value: Label = $BottomRight/AmmoValue
 @onready var equipment_label: Label = $BottomRight/EquipmentLabel
 
-
-
 var fade_tween: Tween
 
 
@@ -29,24 +27,33 @@ func _ready() -> void:
     radiation_bar.max_value = 100
 
     modulate.a = 1.0
+
+    connect_radiation_system()
     schedule_fade()
 
 
 func update_health(value: float) -> void:
-    health_bar.value = clampf(value, 0.0, 100.0)
-    health_value.text = "%d / 100" % int(value)
+    var safe_value := clampf(value, 0.0, 100.0)
+
+    health_bar.value = safe_value
+    health_value.text = "%d / 100" % int(safe_value)
+
     show_hud()
 
 
 func update_radiation(value: float) -> void:
-    radiation_bar.value = clampf(value, 0.0, 100.0)
-    radiation_value.text = "%d / 100" % int(value)
+    var safe_value := clampf(value, 0.0, 100.0)
+
+    radiation_bar.value = safe_value
+    radiation_value.text = "%d / 100" % int(safe_value)
+
     show_hud()
 
 
 func update_geiger(reading: float, status: String) -> void:
-    geiger_value.text = "%.2f mSv/h" % reading
+    geiger_value.text = "RAD INDEX %.2f" % reading
     geiger_status.text = status
+
     show_hud()
 
 
@@ -56,24 +63,18 @@ func update_weapon(
     reserve_ammo: int
 ) -> void:
     weapon_name.text = name
+
     ammo_value.text = "%d / %d" % [
         current_ammo,
         reserve_ammo
     ]
+
     show_hud()
 
 
 func update_equipment(description: String) -> void:
     equipment_label.text = description
     show_hud()
-
-
-func show_hud() -> void:
-    if fade_tween and fade_tween.is_running():
-        fade_tween.kill()
-
-    modulate.a = 1.0
-    schedule_fade()
 
 
 func connect_radiation_system() -> void:
@@ -85,33 +86,55 @@ func connect_radiation_system() -> void:
         push_warning("RadiationManager not found.")
         return
 
-    manager.radiation_changed.connect(_on_radiation_changed)
-    manager.geiger_changed.connect(_on_geiger_changed)
+    if not manager.radiation_changed.is_connected(
+        _on_radiation_changed
+    ):
+        manager.radiation_changed.connect(
+            _on_radiation_changed
+        )
 
-    # Display the initial values.
-    _on_radiation_changed(
-        manager.radiation_level,
-        manager.get_radiation_status()
-    )
+    if not manager.geiger_changed.is_connected(
+        _on_geiger_changed
+    ):
+        manager.geiger_changed.connect(
+            _on_geiger_changed
+        )
 
-    _on_geiger_changed(
+    update_radiation(manager.radiation_level)
+
+    update_geiger(
         manager.current_geiger_reading,
         manager.get_geiger_status()
     )
 
 
-func _on_radiation_changed(level: float, status: String) -> void:
+func _on_radiation_changed(
+    level: float,
+    status: String
+) -> void:
     update_radiation(level)
 
 
-func _on_geiger_changed(reading: float, status: String) -> void:
+func _on_geiger_changed(
+    reading: float,
+    status: String
+) -> void:
     update_geiger(reading, status)
 
+
+func show_hud() -> void:
+    if fade_tween and fade_tween.is_running():
+        fade_tween.kill()
+
+    modulate.a = 1.0
+    schedule_fade()
 
 
 func schedule_fade() -> void:
     fade_tween = create_tween()
+
     fade_tween.tween_interval(fade_delay)
+
     fade_tween.tween_property(
         self,
         "modulate:a",
