@@ -7,9 +7,11 @@ signal ammunition_changed(ammo_type: String)
 @export var inventory: InventoryManager
 
 var reserves: Dictionary = {
-	"handgun": 48,
-	"rifle": 0,
-	"shotgun": 0
+    "handgun": 48,
+    "rifle": 0,
+    "shotgun": 0,
+    "special": 0
+}
 }
 
 
