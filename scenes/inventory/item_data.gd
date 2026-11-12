@@ -1,11 +1,27 @@
 
+
 extends Resource
 class_name ItemData
+
+enum ItemCategory {
+	WEAPON,
+	AMMUNITION,
+	CONSUMABLE,
+	EQUIPMENT,
+	COLLECTIBLE,
+	MATERIAL
+}
 
 @export var item_id: String = ""
 @export var item_name: String = ""
 @export_multiline var description: String = ""
-@export var category: String = "miscellaneous"
+
+@export var category: ItemCategory = ItemCategory.MATERIAL
 @export var max_stack: int = 1
-@export var icon: Texture2D
 @export var weight: float = 0.0
+@export var icon: Texture2D
+
+# Consumable properties
+@export var hunger_restore: float = 0.0
+@export var thirst_restore: float = 0.0
+@export var health_restore: float = 0.0
