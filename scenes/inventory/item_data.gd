@@ -33,6 +33,8 @@ enum ItemCategory {
 @export var damage: float = 0.0
 @export var magazine_capacity: int = 0
 @export var fire_rate: float = 0.0
+@export var ammo_type: String = ""
+
 
 # Ammunition properties 
 @export_group("Ammunition Properties")
