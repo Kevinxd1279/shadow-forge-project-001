@@ -1,4 +1,5 @@
 
+class_name OpeningDialogue
 extends RefCounted
 
 # Project 001 - Alexis Opening Dialogue
