@@ -26,3 +26,10 @@ enum ItemCategory {
 @export var thirst_restore: float = 0.0
 @export var health_restore: float = 0.0
 @export var radiation_increase: float = 0.0
+
+# Weapon properties 
+@export_group("Weapon Properties")
+@export var weapon_type: String = ""
+@export var damage: float = 0.0
+@export var magazine_capacity: int = 0
+@export var fire_rate: float = 0.0
