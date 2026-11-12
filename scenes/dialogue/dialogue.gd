@@ -1,54 +1,74 @@
 
-extends Node
+extends Control
 
-# Project 001 - Dialogue System
-# Shadow Forge Studios
-
-signal dialogue_started
 signal dialogue_finished
-signal line_changed(text: String, speaker: String)
+signal choice_made(choice_text: String)
+
+@onready var speaker_label: Label = $Panel/VBoxContainer/SpeakerLabel
+@onready var dialogue_label: Label = $Panel/VBoxContainer/DialogueLabel
+@onready var continue_button: Button = $Panel/VBoxContainer/ContinueButton
+@onready var choices_container: VBoxContainer = $Panel/VBoxContainer/ChoicesContainer
 
 var dialogue_lines: Array[Dictionary] = []
-var current_line: int = 0
-var is_active: bool = false
+var current_index: int = 0
+
+
+func _ready() -> void:
+    continue_button.pressed.connect(_on_continue_pressed)
+    hide()
 
 
 func start_dialogue(lines: Array[Dictionary]) -> void:
-    if lines.is_empty():
-        return
-
     dialogue_lines = lines
-    current_line = 0
-    is_active = true
-
-    dialogue_started.emit()
-    show_current_line()
+    current_index = 0
+    show()
+    show_current_entry()
 
 
-func show_current_line() -> void:
-    if current_line >= dialogue_lines.size():
-        end_dialogue()
+func show_current_entry() -> void:
+    clear_choices()
+
+    if current_index >= dialogue_lines.size():
+        finish_dialogue()
         return
 
-    var line: Dictionary = dialogue_lines[current_line]
+    var entry = dialogue_lines[current_index]
 
-    line_changed.emit(
-        str(line.get("text", "")),
-        str(line.get("speaker", "Unknown"))
-    )
+    speaker_label.text = entry.get("speaker", "")
+    dialogue_label.text = entry.get("text", "")
+
+    if entry.get("type", "line") == "choice":
+        continue_button.hide()
+
+        for option in entry.get("options", []):
+            var button := Button.new()
+            button.text = option["text"]
+            choices_container.add_child(button)
+
+            button.pressed.connect(
+                _on_choice_pressed.bind(option)
+            )
+    else:
+        continue_button.show()
 
 
-func next_line() -> void:
-    if not is_active:
-        return
-
-    current_line += 1
-    show_current_line()
+func _on_continue_pressed() -> void:
+    current_index += 1
+    show_current_entry()
 
 
-func end_dialogue() -> void:
-    is_active = false
+func _on_choice_pressed(option: Dictionary) -> void:
+    choice_made.emit(option["text"])
+    current_index = option["next"]
+    show_current_entry()
+
+
+func clear_choices() -> void:
+    for child in choices_container.get_children():
+        child.queue_free()
+
+
+func finish_dialogue() -> void:
+    hide()
     dialogue_lines.clear()
-    current_line = 0
-
     dialogue_finished.emit()
